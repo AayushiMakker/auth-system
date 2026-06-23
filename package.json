@@ -1,0 +1,20 @@
+{
+  "name": "secure-auth-system",
+  "version": "1.0.0",
+  "description": "Secure full-stack authentication system with Node.js, Express, MongoDB, JWT and bcrypt",
+  "main": "server/app.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server/app.js",
+    "dev": "node --watch server/app.js"
+  },
+  "keywords": [
+    "authentication",
+    "jwt",
+    "bcrypt",
+    "express",
+    "mongodb"
+  ],
+  "author": "",
+  "license": "MIT"
+}
