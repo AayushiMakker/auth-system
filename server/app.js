@@ -1,0 +1,35 @@
+require('dotenv').config();
+
+const path = require('path');
+const express = require('express');
+const cors = require('cors');
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+// --- Fail fast if required secrets are missing ---
+if (!process.env.JWT_SECRET) {
+  console.error('FATAL: JWT_SECRET is not set. Create a .env file (see .env.example).');
+  process.exit(1);
+}
+
+// --- Middleware ---
+app.use(cors());
+app.use(express.json());
+
+// --- Serve the static frontend from /client ---
+app.use(express.static(path.join(__dirname, '..', 'client')));
+
+// Health check
+app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+
+// --- Centralized error handler ---
+app.use((err, _req, res, _next) => {
+  console.error('Unhandled error:', err);
+  res.status(500).json({ message: 'Something went wrong. Please try again.' });
+});
+
+// --- Start ---
+app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+
+module.exports = app;
