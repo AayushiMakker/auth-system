@@ -3,6 +3,7 @@ require('dotenv').config();
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
+const mongoose = require('mongoose');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -10,6 +11,10 @@ const PORT = process.env.PORT || 5000;
 // --- Fail fast if required secrets are missing ---
 if (!process.env.JWT_SECRET) {
   console.error('FATAL: JWT_SECRET is not set. Create a .env file (see .env.example).');
+  process.exit(1);
+}
+if (!process.env.MONGO_URI) {
+  console.error('FATAL: MONGO_URI is not set. Create a .env file (see .env.example).');
   process.exit(1);
 }
 
@@ -30,6 +35,17 @@ app.use((err, _req, res, _next) => {
 });
 
 // --- Start ---
-app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+async function start() {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
+    console.log('Connected to MongoDB');
+    app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+  } catch (err) {
+    console.error('Failed to connect to MongoDB:', err.message);
+    process.exit(1);
+  }
+}
+
+start();
 
 module.exports = app;
