@@ -1,7 +1,17 @@
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
 const SALT_ROUNDS = 10;
+const JWT_EXPIRES_IN = '7d';
+
+function signToken(user) {
+  return jwt.sign(
+    { id: user._id.toString() },
+    process.env.JWT_SECRET,
+    { expiresIn: JWT_EXPIRES_IN }
+  );
+}
 
 // POST /api/auth/register
 exports.register = async (req, res) => {
@@ -69,8 +79,11 @@ exports.login = async (req, res) => {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
+    const token = signToken(user);
+
     return res.status(200).json({
       message: 'Login successful',
+      token,
       user: user.toJSON(),
     });
   } catch (err) {
