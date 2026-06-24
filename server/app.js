@@ -5,6 +5,8 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 
+const authRoutes = require('./routes/auth');
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -25,8 +27,14 @@ app.use(express.json());
 // --- Serve the static frontend from /client ---
 app.use(express.static(path.join(__dirname, '..', 'client')));
 
+// --- API routes ---
+app.use('/api/auth', authRoutes);
+
 // Health check
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+
+// 404 for unknown API routes
+app.use('/api', (_req, res) => res.status(404).json({ message: 'Route not found' }));
 
 // --- Centralized error handler ---
 app.use((err, _req, res, _next) => {
