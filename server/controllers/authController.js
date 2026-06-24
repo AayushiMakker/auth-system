@@ -1,4 +1,7 @@
+const bcrypt = require('bcrypt');
 const User = require('../models/User');
+
+const SALT_ROUNDS = 10;
 
 // POST /api/auth/register
 exports.register = async (req, res) => {
@@ -16,7 +19,10 @@ exports.register = async (req, res) => {
       return res.status(400).json({ message: 'Password must be at least 6 characters' });
     }
 
-    const user = await User.create({ username, email, password });
+    // Hash password with bcrypt (salt rounds: 10).
+    const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
+
+    const user = await User.create({ username, email, password: hashedPassword });
 
     return res.status(201).json({
       message: 'Registration successful',
