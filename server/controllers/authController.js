@@ -102,3 +102,9 @@ exports.me = async (req, res) => {
     return res.status(500).json({ message: 'Something went wrong. Please try again.' });
   }
 };
+
+// POST /api/auth/logout
+// Stateless JWT: nothing to invalidate server-side. The client discards the token.
+exports.logout = async (_req, res) => {
+  return res.status(200).json({ message: 'Logout successful' });
+};
