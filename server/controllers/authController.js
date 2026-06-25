@@ -91,3 +91,14 @@ exports.login = async (req, res) => {
     return res.status(500).json({ message: 'Something went wrong. Please try again.' });
   }
 };
+
+// GET /api/auth/me  (protected)
+exports.me = async (req, res) => {
+  try {
+    // req.user is attached by the auth middleware.
+    return res.status(200).json({ user: req.user.toJSON() });
+  } catch (err) {
+    console.error('Me error:', err);
+    return res.status(500).json({ message: 'Something went wrong. Please try again.' });
+  }
+};
