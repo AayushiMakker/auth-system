@@ -1,0 +1,55 @@
+// Shared client-side auth helpers used by every page.
+
+const API_BASE = '/api/auth';
+const TOKEN_KEY = 'token';
+
+// --- Token helpers ---
+function getToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+function setToken(token) {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+function clearToken() {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+function isLoggedIn() {
+  return !!getToken();
+}
+
+// --- API wrapper that attaches the Bearer token on protected requests ---
+async function apiRequest(path, { method = 'GET', body, auth = false } = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (auth) {
+    const token = getToken();
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  let data = {};
+  try {
+    data = await res.json();
+  } catch (_) {
+    // Non-JSON response; leave data as {}.
+  }
+
+  if (!res.ok) {
+    const error = new Error(data.message || 'Request failed');
+    error.status = res.status;
+    throw error;
+  }
+  return data;
+}
+
+// --- High-level auth actions ---
+async function register({ username, email, password }) {
+  return apiRequest('/register', { method: 'POST', body: { username, email, password } });
+}

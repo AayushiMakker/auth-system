@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #f3f4f6; display: flex; min-height: 100vh; align-items: center; justify-content: center; margin: 0; }
+    .card { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); width: 100%; max-width: 360px; }
+    h1 { margin: 0 0 1.25rem; font-size: 1.5rem; }
+    label { display: block; font-size: 0.85rem; margin: 0.75rem 0 0.25rem; color: #374151; }
+    input { width: 100%; padding: 0.6rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.95rem; }
+    button { width: 100%; margin-top: 1.25rem; padding: 0.7rem; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .msg { margin-top: 1rem; font-size: 0.9rem; min-height: 1.2em; }
+    .msg.error { color: #dc2626; }
+    .msg.success { color: #16a34a; }
+    .link { margin-top: 1rem; font-size: 0.9rem; text-align: center; }
+    a { color: #2563eb; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Create account</h1>
+    <form id="registerForm" novalidate>
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" autocomplete="username" required />
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" autocomplete="email" required />
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="new-password" required />
+
+      <label for="confirmPassword">Confirm password</label>
+      <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" required />
+
+      <button type="submit">Register</button>
+    </form>
+    <div id="msg" class="msg"></div>
+    <div class="link">Already have an account? <a href="login.html">Log in</a></div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    const form = document.getElementById('registerForm');
+    const msg = document.getElementById('msg');
+
+    function showMessage(text, type) {
+      msg.textContent = text;
+      msg.className = 'msg ' + (type || '');
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showMessage('', '');
+
+      const username = form.username.value.trim();
+      const email = form.email.value.trim();
+      const password = form.password.value;
+      const confirmPassword = form.confirmPassword.value;
+
+      if (!username || !email || !password) {
+        return showMessage('All fields are required', 'error');
+      }
+      if (password.length < 6) {
+        return showMessage('Password must be at least 6 characters', 'error');
+      }
+      // Validate passwords match before submitting.
+      if (password !== confirmPassword) {
+        return showMessage('Passwords do not match', 'error');
+      }
+
+      try {
+        await register({ username, email, password });
+        showMessage('Registration successful! Redirecting to login...', 'success');
+        setTimeout(() => window.location.replace('login.html'), 1200);
+      } catch (err) {
+        showMessage(err.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>
