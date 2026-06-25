@@ -53,3 +53,10 @@ async function apiRequest(path, { method = 'GET', body, auth = false } = {}) {
 async function register({ username, email, password }) {
   return apiRequest('/register', { method: 'POST', body: { username, email, password } });
 }
+
+async function login({ email, password }) {
+  const data = await apiRequest('/login', { method: 'POST', body: { email, password } });
+  // Persist the signed JWT so it can be attached to protected requests.
+  if (data.token) setToken(data.token);
+  return data;
+}
