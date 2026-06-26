@@ -56,7 +56,6 @@ async function register({ username, email, password }) {
 
 async function login({ email, password }) {
   const data = await apiRequest('/login', { method: 'POST', body: { email, password } });
-  // Persist the signed JWT so it can be attached to protected requests.
   if (data.token) setToken(data.token);
   return data;
 }
@@ -72,4 +71,21 @@ async function logout() {
     // Stateless JWT — logout failing server-side doesn't matter.
   }
   clearToken();
+}
+
+// --- Route guards ---
+// Send already-logged-in users away from login/register pages.
+function redirectIfLoggedIn() {
+  if (isLoggedIn()) {
+    window.location.replace('dashboard.html');
+  }
+}
+
+// Send unauthenticated users to login on protected pages.
+function requireAuth() {
+  if (!isLoggedIn()) {
+    window.location.replace('login.html');
+    return false;
+  }
+  return true;
 }

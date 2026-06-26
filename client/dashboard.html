@@ -22,7 +22,10 @@
 
   <script src="auth.js"></script>
   <script>
-    loadDashboard();
+    // Redirect to login if no token.
+    if (requireAuth()) {
+      loadDashboard();
+    }
 
     async function loadDashboard() {
       const content = document.getElementById('content');

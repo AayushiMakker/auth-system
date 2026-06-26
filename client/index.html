@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Redirecting...</title>
+  <script src="auth.js"></script>
+  <script>
+    // Send users to the right place based on auth state.
+    window.location.replace(isLoggedIn() ? 'dashboard.html' : 'login.html');
+  </script>
+</head>
+<body></body>
+</html>
