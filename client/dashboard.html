@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #f3f4f6; display: flex; min-height: 100vh; align-items: center; justify-content: center; margin: 0; }
+    .card { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); width: 100%; max-width: 420px; text-align: center; }
+    h1 { margin: 0 0 0.5rem; font-size: 1.6rem; }
+    .email { color: #6b7280; font-size: 0.95rem; margin-bottom: 1.5rem; }
+    button { padding: 0.7rem 1.5rem; background: #dc2626; color: #fff; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+    button:hover { background: #b91c1c; }
+    .loading { color: #6b7280; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="content" class="loading">Loading...</div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    loadDashboard();
+
+    async function loadDashboard() {
+      const content = document.getElementById('content');
+      try {
+        const { user } = await fetchMe();
+        content.className = '';
+        content.innerHTML = `
+          <h1>Welcome, ${escapeHtml(user.username)}</h1>
+          <div class="email">${escapeHtml(user.email)}</div>
+          <button id="logoutBtn">Log out</button>
+        `;
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+          await logout();
+          window.location.replace('login.html');
+        });
+      } catch (err) {
+        // Token invalid/expired — clear it and send back to login.
+        clearToken();
+        window.location.replace('login.html');
+      }
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>

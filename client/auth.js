@@ -60,3 +60,16 @@ async function login({ email, password }) {
   if (data.token) setToken(data.token);
   return data;
 }
+
+async function fetchMe() {
+  return apiRequest('/me', { method: 'GET', auth: true });
+}
+
+async function logout() {
+  try {
+    await apiRequest('/logout', { method: 'POST', auth: true });
+  } catch (_) {
+    // Stateless JWT — logout failing server-side doesn't matter.
+  }
+  clearToken();
+}
