@@ -5,6 +5,9 @@ const User = require('../models/User');
 const SALT_ROUNDS = 10;
 const JWT_EXPIRES_IN = '7d';
 
+// Basic email format check used to sanitize/validate input before hitting the DB.
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 function signToken(user) {
   return jwt.sign(
     { id: user._id.toString() },
@@ -16,14 +19,22 @@ function signToken(user) {
 // POST /api/auth/register
 exports.register = async (req, res) => {
   try {
-    const { username, email, password } = req.body;
+    let { username, email, password } = req.body || {};
 
-    // Validate required fields.
+    // Sanitize input.
+    username = typeof username === 'string' ? username.trim() : '';
+    email = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    password = typeof password === 'string' ? password : '';
+
+    // Validate input.
     if (!username || !email || !password) {
       return res.status(400).json({ message: 'Username, email and password are required' });
     }
     if (username.length < 3) {
       return res.status(400).json({ message: 'Username must be at least 3 characters' });
+    }
+    if (!EMAIL_REGEX.test(email)) {
+      return res.status(400).json({ message: 'Please provide a valid email' });
     }
     if (password.length < 6) {
       return res.status(400).json({ message: 'Password must be at least 6 characters' });
@@ -62,7 +73,10 @@ exports.register = async (req, res) => {
 // POST /api/auth/login
 exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    let { email, password } = req.body || {};
+
+    email = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    password = typeof password === 'string' ? password : '';
 
     if (!email || !password) {
       return res.status(400).json({ message: 'Email and password are required' });
